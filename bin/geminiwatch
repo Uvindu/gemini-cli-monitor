@@ -1,5 +1,17 @@
 #!/bin/bash
-DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+# Resolve symlinks so the documented install (symlinking this script into
+# a directory on PATH, e.g. /usr/local/bin) still finds the project root.
+SOURCE="${BASH_SOURCE[0]}"
+while [ -h "$SOURCE" ]; do
+  DIR="$( cd -P "$( dirname "$SOURCE" )" && pwd )"
+  SOURCE="$( readlink "$SOURCE" )"
+  # A relative symlink target is relative to the link's directory.
+  case "$SOURCE" in
+    /*) ;;
+    *) SOURCE="$DIR/$SOURCE" ;;
+  esac
+done
+DIR="$( cd -P "$( dirname "$SOURCE" )" && pwd )"
 PROJECT_ROOT="$(dirname "$DIR")"
 export PYTHONPATH="$PROJECT_ROOT/src:$PYTHONPATH"
-python3 "$PROJECT_ROOT/src/geminiwatch.py" "$@"
+exec python3 "$PROJECT_ROOT/src/geminiwatch.py" "$@"

@@ -11,7 +11,7 @@ A terminal-based Gemini CLI monitoring dashboard.
 ## Installation
 The `geminiwatch` binary is located in `bin/`. You can symlink it to your path:
 ```bash
-ln -s $(pwd)/bin/geminiwatch /usr/local/bin/geminiwatch
+ln -s "$(pwd)/bin/geminiwatch" /usr/local/bin/geminiwatch
 ```
 
 ## Usage
