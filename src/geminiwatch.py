@@ -11,6 +11,7 @@ from datetime import datetime
 VERSION = "1.1.0"
 
 def format_tokens(n):
+    n = n or 0  # token counts can be NULL for incomplete session rows
     if n >= 1_000_000:
         return f"{n/1_000_000:.1f}M"
     if n >= 1_000:
@@ -56,6 +57,7 @@ def print_report():
     print(f"{'Model':<25} {'Reqs':<10} {'Usage Left':<15}")
     print("-" * 50)
     for model, count in model_counts.items():
+        model = model or "unknown"  # model can be NULL in synced rows
         used_pct = (count / REQ_QUOTA_PER_MODEL) * 100
         left_pct = max(0, 100 - used_pct)
         color = "\033[1;32m" if left_pct > 20 else "\033[1;31m"
@@ -71,8 +73,9 @@ def print_report():
     for r in recent:
         # row indices based on new schema:
         # 0:id, 1:ts, 2:session, 3:msg, 4:model, 5:in, 6:out, 7:cached, 8:thought, 9:total
-        ts = r[1][:19].replace("T", " ")
-        model = (r[4][:17] + "...") if len(r[4]) > 17 else r[4]
+        ts = (r[1] or "unknown")[:19].replace("T", " ")
+        model_name = r[4] or "unknown"
+        model = (model_name[:17] + "...") if len(model_name) > 17 else model_name
         tokens = f"{format_tokens(r[5])}/{format_tokens(r[6])}/{format_tokens(r[7])}"
         print(f"{ts:<20} {model:<20} {tokens:<20}")
 
